@@ -69,14 +69,19 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# RUTA LOCAL DEL ARCHIVO EXCEL
+# RUTA DEL ARCHIVO EXCEL
 # ==============================================================================
-# El dashboard intenta cargar automáticamente desde esta ruta.
-# Si no existe (ej. en Streamlit Cloud), muestra un file_uploader como fallback.
-LOCAL_EXCEL = r"C:\Users\davidan\OneDrive - PERMODA LTDA\Documents\Claude\Ejemplos capacitacion\Consulta Paros Mecanicos Confeccion.xlsx"
-
+# Busca data.xlsx en el mismo directorio de app.py (funciona local y en Cloud).
+# Si no lo encuentra, intenta la ruta local completa como fallback.
 import os
-ARCHIVO_LOCAL_EXISTE = os.path.isfile(LOCAL_EXCEL)
+
+_DIR = os.path.dirname(os.path.abspath(__file__))
+_CANDIDATES = [
+    os.path.join(_DIR, "data.xlsx"),
+    r"C:\Users\davidan\OneDrive - PERMODA LTDA\Documents\Claude\Ejemplos capacitacion\Consulta Paros Mecanicos Confeccion.xlsx",
+]
+LOCAL_EXCEL = next((p for p in _CANDIDATES if os.path.isfile(p)), None)
+ARCHIVO_LOCAL_EXISTE = LOCAL_EXCEL is not None
 
 # ==============================================================================
 # CONFIGURACIÓN DE COLUMNAS – Ajustar si el Excel tiene nombres distintos
