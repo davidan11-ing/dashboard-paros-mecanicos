@@ -69,15 +69,14 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# URL PARA ONEDRIVE/SHAREPOINT (OPCIÓN B)
+# RUTA LOCAL DEL ARCHIVO EXCEL
 # ==============================================================================
-# Para usar esta opción:
-# 1. En OneDrive/SharePoint, clic derecho sobre el archivo → "Compartir" → "Copiar vínculo".
-# 2. Si el link es tipo:
-#    https://empresa-my.sharepoint.com/:x:/g/personal/usuario/XXXX?e=YYYY
-#    Cámbialo a: https://empresa-my.sharepoint.com/:x:/g/personal/usuario/XXXX?download=1
-# 3. Pega esa URL aquí:
-DATA_URL = ""  # <-- PEGAR URL AQUÍ (dejar vacío para usar file_uploader)
+# El dashboard intenta cargar automáticamente desde esta ruta.
+# Si no existe (ej. en Streamlit Cloud), muestra un file_uploader como fallback.
+LOCAL_EXCEL = r"C:\Users\davidan\OneDrive - PERMODA LTDA\Documents\Claude\Ejemplos capacitacion\Consulta Paros Mecanicos Confeccion.xlsx"
+
+import os
+ARCHIVO_LOCAL_EXISTE = os.path.isfile(LOCAL_EXCEL)
 
 # ==============================================================================
 # CONFIGURACIÓN DE COLUMNAS – Ajustar si el Excel tiene nombres distintos
@@ -349,16 +348,16 @@ def fig_pareto_averia(av):
 def main():
     # ---- SIDEBAR: fuente de datos ----
     with st.sidebar:
-        st.markdown("### ⚙️ Fuente de datos")
-        fuente = st.radio("Origen:", ["Subir archivo Excel", "URL OneDrive/SharePoint"], index=0)
-
-        archivo = None
-        if fuente == "Subir archivo Excel":
-            archivo = st.file_uploader("Cargar Excel (.xlsx)", type=["xlsx", "xls"])
+        if ARCHIVO_LOCAL_EXISTE:
+            # Carga automática desde ruta local
+            st.markdown("### ⚙️ Fuente de datos")
+            st.success("Archivo local detectado", icon="✅")
+            st.caption(os.path.basename(LOCAL_EXCEL))
+            archivo = LOCAL_EXCEL
         else:
-            url = st.text_input("URL del Excel:", value=DATA_URL)
-            if url:
-                archivo = url
+            # Fallback: file uploader (para Streamlit Cloud u otros equipos)
+            st.markdown("### ⚙️ Fuente de datos")
+            archivo = st.file_uploader("Cargar Excel (.xlsx)", type=["xlsx", "xls"])
 
         st.divider()
         if st.button("🔄 Actualizar datos", use_container_width=True):
